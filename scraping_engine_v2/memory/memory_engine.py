@@ -15,7 +15,7 @@ import aiosqlite
 from loguru import logger
 
 from core.config import settings
-from core.decorators import safe_async_execute
+from core.decorators import safe_execution
 from core.event_bus import EventBus, EventType
 
 
@@ -48,7 +48,7 @@ class MemoryEngine:
         # ضمان وجود مجلد قاعدة البيانات
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
     
-    @safe_async_execute(default_return=None)
+    @safe_execution(fallback=None)
     async def initialize(self) -> None:
         """
         تهيئة مجموعة اتصالات قاعدة البيانات.
@@ -120,7 +120,7 @@ class MemoryEngine:
             async with self._lock:
                 self._pool.append(conn)
     
-    @safe_async_execute(default_return=0)
+    @safe_execution(fallback=0)
     async def execute_many(
         self,
         query: str,
@@ -146,7 +146,7 @@ class MemoryEngine:
         logger.debug(f"execute_many: {rows_affected} rows affected")
         return rows_affected
     
-    @safe_async_execute(default_return=[])
+    @safe_execution(fallback=[])
     async def fetch_all(
         self,
         query: str,
@@ -172,7 +172,7 @@ class MemoryEngine:
         logger.debug(f"fetch_all: {len(results)} rows returned")
         return results
     
-    @safe_async_execute(default_return=None)
+    @safe_execution(fallback=None)
     async def fetch_one(
         self,
         query: str,
@@ -193,7 +193,7 @@ class MemoryEngine:
                 row = await cursor.fetchone()
                 return dict(row) if row else None
     
-    @safe_async_execute(default_return=0)
+    @safe_execution(fallback=0)
     async def execute(
         self,
         query: str,
@@ -214,7 +214,7 @@ class MemoryEngine:
             await conn.commit()
             return cursor.rowcount or 0
     
-    @safe_async_execute(default_return=None)
+    @safe_execution(fallback=None)
     async def close(self) -> None:
         """
         إغلاق جميع اتصالات مجموعة الاتصالات بشكل آمن.
